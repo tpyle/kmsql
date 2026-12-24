@@ -1,0 +1,29 @@
+# A throwaway three node Kubernetes cluster (k0s) running in Docker, used by
+# run.sh for end-to-end tests. The workers need a join token, so start the
+# stack through run.sh rather than directly.
+
+x-k0s: &k0s
+  image: docker.io/k0sproject/k0s:${K0S_VERSION:-v1.37.4-k0s.0}
+  privileged: true
+  cgroup: host
+  tmpfs:
+    - /run
+    - /tmp
+  volumes:
+    - /var/lib/k0s
+    - /var/log/pods
+    - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+services:
+  controller:
+    <<: *k0s
+    hostname: controller
+    command: k0s controller --enable-worker --no-taints
+  worker1:
+    <<: *k0s
+    hostname: worker1
+    command: k0s worker ${K0S_TOKEN:-missing-token}
+  worker2:
+    <<: *k0s
+    hostname: worker2
+    command: k0s worker ${K0S_TOKEN:-missing-token}

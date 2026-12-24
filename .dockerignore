@@ -1,0 +1,5 @@
+.git
+wiki
+e2e
+*.md
+**/*_test.go
