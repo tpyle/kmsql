@@ -140,7 +140,7 @@ func (c *apiClient) get(ctx context.Context, path string, out any) (found bool, 
 	if err != nil {
 		return false, fmt.Errorf("kube: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
 		return false, fmt.Errorf("kube: read response: %w", err)

@@ -70,7 +70,7 @@ run. Start serving only after it returns.
 
 ## 2. Deploy as a StatefulSet
 
-Copy [examples/todo/k8s/todo.yaml](../examples/todo/k8s/todo.yaml) and
+Copy [examples/todo/k8s/todo.yaml](https://github.com/tpyle/kmsql/blob/trunk/examples/todo/k8s/todo.yaml) and
 adjust names and the image. The parts that matter are explained in
 [Manifests and RBAC](Manifests-and-RBAC.md); in short:
 

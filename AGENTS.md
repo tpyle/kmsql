@@ -19,7 +19,8 @@ with the standard library on purpose (no client-go).
 | `kube/` | `Client` interface and the stdlib implementation (`New`, `InCluster`). |
 | `examples/todo/` | REST service using kmsql, `Dockerfile` (build context is the repository root), `k8s/todo.yaml` with every required object. |
 | `e2e/` | `docker-compose.yml` (k0s: 1 controller + 2 workers) and `run.sh`, the end-to-end scenarios. |
-| `wiki/` | User documentation. Keep in sync with behaviour changes. |
+| `wiki/` | User documentation. Keep in sync with behaviour changes. Published to the GitHub wiki by `.github/workflows/wiki.yaml`, so link between pages as `Page.md` and to anything outside `wiki/` with a full URL. |
+| `.github/` | `workflows/auto.yaml` (tidy, gofmt, vet, CGO-free build, race tests, golangci-lint; job name `Test and Lint`), `workflows/wiki.yaml`, `dependabot.yml`, `CODEOWNERS`. |
 
 ## Design facts worth knowing
 
@@ -65,10 +66,16 @@ with the standard library on purpose (no client-go).
 gofmt -l .
 go vet ./...
 go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
 go test -race ./...
 CGO_ENABLED=0 go build ./...
 e2e/run.sh
 ```
+
+CI runs golangci-lint with its default linters, which include errcheck:
+an ignored error must be explicit (`_ = x.Close()`,
+`defer func() { _ = x.Close() }()`). Keep the version in
+`.github/workflows/auto.yaml` and the command above the same.
 
 The installed `staticcheck` binary is built with an older Go; use
 `go run ...@latest`.

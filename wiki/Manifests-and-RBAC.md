@@ -1,6 +1,6 @@
 # Manifests and RBAC
 
-[examples/todo/k8s/todo.yaml](../examples/todo/k8s/todo.yaml) is a complete,
+[examples/todo/k8s/todo.yaml](https://github.com/tpyle/kmsql/blob/trunk/examples/todo/k8s/todo.yaml) is a complete,
 tested set of objects. This page explains the parts kmsql depends on.
 
 ## StatefulSet
