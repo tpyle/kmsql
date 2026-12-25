@@ -20,7 +20,7 @@ with the standard library on purpose (no client-go).
 | `examples/todo/` | REST service using kmsql, `Dockerfile` (build context is the repository root), `k8s/todo.yaml` with every required object. |
 | `e2e/` | `docker-compose.yml` (k0s: 1 controller + 2 workers) and `run.sh`, the end-to-end scenarios. |
 | `wiki/` | User documentation. Keep in sync with behaviour changes. Published to the GitHub wiki by `.github/workflows/wiki.yaml`, so link between pages as `Page.md` and to anything outside `wiki/` with a full URL. |
-| `.github/` | `workflows/auto.yaml` (tidy, gofmt, vet, CGO-free build, race tests, golangci-lint; job name `Test and Lint`), `workflows/wiki.yaml`, `dependabot.yml`, `CODEOWNERS`. |
+| `.github/` | `workflows/auto.yaml` (tidy, gofmt, vet, CGO-free build, race tests, one iteration of every benchmark, golangci-lint; job name `Test and Lint`), `workflows/wiki.yaml`, `dependabot.yml`, `CODEOWNERS`. |
 
 ## Design facts worth knowing
 
@@ -50,6 +50,10 @@ with the standard library on purpose (no client-go).
   it.
 - `kube` re-reads the token file on every request because service account
   tokens rotate. An omitted `spec.replicas` means 1.
+
+- msql versions with different node protocols refuse to connect to each
+  other (v0.1.0 and v0.2.0 do). A kmsql release that crosses such a
+  boundary cannot be rolled out pod by pod; see `wiki/Limitations.md`.
 
 ## Conventions
 
@@ -92,6 +96,8 @@ container) and takes about ten minutes. Facts found while writing it:
 - Pods are reached through the API server pod proxy
   (`kubectl get --raw /api/v1/namespaces/default/pods/<pod>:8080/proxy/...`).
 - Scenario 7 (pod 0 loses its volume) is the one that caught the time
-  based bootstrap guard; keep it.
+  based bootstrap guard; keep it. It detects a bootstrap by the log
+  message "no existing cluster found"; the guard's retry messages contain
+  "not creating one", so do not match on "creating one".
 - The "killed pod" scenario freezes the process with `SIGSTOP` so it cannot
   react to `SIGTERM`.
