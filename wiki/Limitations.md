@@ -42,6 +42,13 @@
   within 5 seconds the pod keeps its membership; the reconciler removes it
   afterwards if it really was scaled away.
 
+- **Some upgrades cannot be rolling updates.** Pods running msql versions
+  with different node protocols refuse to connect to each other, so during
+  a rolling update the new pods could not join the old ones. For such an
+  upgrade scale the StatefulSet to 0, change the image, and scale back up;
+  the cluster resumes with its data. kmsql v0.1.0 uses msql v0.1.0 and
+  later versions use msql v0.2.0, whose protocol differs.
+
 - **One msql cluster per StatefulSet.** Two StatefulSets cannot share a
   cluster.
 

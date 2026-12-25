@@ -151,7 +151,12 @@ log "7. pod 0 loses its volume: it rejoins instead of creating a second cluster"
 k delete pvc data-todo-0 --wait=false >/dev/null
 k delete pod todo-0 >/dev/null
 expect_ready 3
-k logs todo-0 --tail=-1 2>/dev/null | grep -q 'creating one' && fail "pod 0 created a new cluster"
+# Only an actual bootstrap logs this; the guard's retry messages do not.
+pod0_log=$(k logs todo-0 --tail=-1 2>/dev/null | grep -v 'component=raft' || true)
+if grep -q 'no existing cluster found' <<<"$pod0_log"; then
+	echo "$pod0_log"
+	fail "pod 0 created a new cluster"
+fi
 expect_members todo-0 3
 expect_members todo-1 3
 expect_todos todo-0 4
