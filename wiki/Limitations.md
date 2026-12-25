@@ -47,7 +47,7 @@
   a rolling update the new pods could not join the old ones. For such an
   upgrade scale the StatefulSet to 0, change the image, and scale back up;
   the cluster resumes with its data. kmsql v0.1.0 uses msql v0.1.0 and
-  later versions use msql v0.2.0, whose protocol differs.
+  later versions use msql v0.2.x, whose protocol differs.
 
 - **One msql cluster per StatefulSet.** Two StatefulSets cannot share a
   cluster.

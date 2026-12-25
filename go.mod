@@ -2,7 +2,7 @@ module github.com/tpyle/kmsql
 
 go 1.27.5
 
-require github.com/tpyle/msql v0.2.0
+require github.com/tpyle/msql v0.2.1
 
 require (
 	github.com/boltdb/bolt v1.3.1 // indirect
